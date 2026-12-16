@@ -1,6 +1,7 @@
 """Geometric, coordinate, and spatial administrative autocompletion."""
 from __future__ import annotations
 
+import os
 import re
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -326,6 +327,7 @@ def autocomplete_admin_fields(
             if changed:
                 cur.updateRow(new_row)
 
+    ref_short = os.path.basename(ref_fc_path)
     for fc_col, ref_col, _ in active_roles:
         st = stats[fc_col]
         logs.append(
@@ -339,7 +341,7 @@ def autocomplete_admin_fields(
                 empty_or_no_coverage=st["no_cov"],
                 multi_intersection_rows=st["multi"],
                 conversion_warnings=st["trunc"],
-                detail=f"Fuente: {ref_fc_path.split('\\')[-1]} ({ref_col})",
+                detail=f"Fuente: {ref_short} ({ref_col})",
             )
         )
     return logs

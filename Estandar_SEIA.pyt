@@ -1,6 +1,5 @@
 # -*- coding: utf-8 -*-
 """ArcGIS Pro Python Toolbox para revisión, estandarización y autocompletado según estándar SEIA."""
-from __future__ import annotations
 
 import os
 import sys
