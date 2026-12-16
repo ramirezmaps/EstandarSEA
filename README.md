@@ -2,9 +2,12 @@
 
 Solución en Python Toolbox (`.pyt`) y CLI para auditar, corregir esquemas y autocompletar atributos de Feature Classes en una File Geodatabase (`.gdb`) respecto al **Diccionario de términos de geoinformación en el SEIA** oficial del SEA.
 
+> Consulta la guía completa paso a paso en [MANUAL_USUARIO.md](MANUAL_USUARIO.md).
+
 ## Estructura del Proyecto
 
 - `Estandar_SEIA.pyt` — Caja de herramientas Python para ArcGIS Pro con 2 herramientas.
+- `MANUAL_USUARIO.md` — Manual detallado de instalación, parámetros, reglas y solución de problemas.
 - `estandares/Diccionario_SEIA.xlsx` — Copia local del Diccionario oficial SEIA (136 elementos cartografiables + 69 alias de Áreas de influencia + respaldo `Otras capas`).
 - `config/equivalencias_capas.json` — Diccionario editable de equivalencias habituales entre nombres de GDB y el estándar.
 - `seia_core/` — Módulos reutilizables (`standard_loader.py`, `fc_matcher.py`, `schema_processor.py`, `spatial_autocomplete.py`, `report_generator.py`, `pipeline.py`).
