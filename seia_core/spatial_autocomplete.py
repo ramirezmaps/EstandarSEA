@@ -49,6 +49,23 @@ def is_empty_value(val: Any) -> bool:
     return False
 
 
+def _extract_representative_point(proj_geom: Any, shape_type: str) -> Any:
+    """Safely obtain a representative Point from an ArcPy/mock Geometry without crashing."""
+    if shape_type == "Point":
+        candidates = ("firstPoint", "centroid")
+    else:
+        candidates = ("trueCentroid", "centroid", "labelPoint", "firstPoint")
+
+    for attr in candidates:
+        try:
+            pt = getattr(proj_geom, attr)
+            if pt is not None and getattr(pt, "X", None) is not None:
+                return pt
+        except Exception:
+            continue
+    return None
+
+
 def autocomplete_geometry_and_coords(
     arcpy_mod: Any,
     fc_path: str,
@@ -88,7 +105,13 @@ def autocomplete_geometry_and_coords(
     if not target_fields:
         return logs
 
-    utm_zone = extract_utm_zone(getattr(target_sr, "name", ""), getattr(target_sr, "factoryCode", None))
+    roles_present = {role for _, role in target_fields}
+    need_area = bool(roles_present & {"AREA_HA", "SU_M2", "SU_KM2"})
+    need_length = bool(roles_present & {"PERI_M", "EXT_M", "EXT_KM"})
+    need_coords = bool(roles_present & {"COOR_X", "COOR_Y"})
+
+    target_wkid = getattr(target_sr, "factoryCode", None) if target_sr is not None else None
+    utm_zone = extract_utm_zone(getattr(target_sr, "name", ""), target_wkid)
     cursor_fields = ["SHAPE@"] + [fname for fname, _ in target_fields]
 
     stats: Dict[str, Dict[str, int]] = {
@@ -99,23 +122,28 @@ def autocomplete_geometry_and_coords(
     with arcpy_mod.da.UpdateCursor(fc_path, cursor_fields) as cur:
         for row in cur:
             geom = row[0]
-            if geom is None:
+            if geom is None or getattr(geom, "pointCount", 1) == 0:
                 for fname, _ in target_fields:
                     stats[fname]["processed"] += 1
                     stats[fname]["empty"] += 1
                 continue
 
-            proj_geom = geom.projectAs(target_sr) if target_sr is not None else geom
-            area_m2 = proj_geom.getArea("PLANAR", "SQUAREMETERS") if shape_type == "Polygon" else 0.0
-            perim_m = proj_geom.length if shape_type in {"Polygon", "Polyline"} else 0.0
-
-            # Representative point for UTM coordinates
-            if shape_type == "Point":
-                pt = proj_geom.firstPoint
-            elif hasattr(proj_geom, "labelPoint") and proj_geom.labelPoint is not None:
-                pt = proj_geom.labelPoint
+            if target_sr is not None:
+                geom_sr = getattr(geom, "spatialReference", None)
+                geom_wkid = getattr(geom_sr, "factoryCode", None) if geom_sr else None
+                if target_wkid and geom_wkid == target_wkid:
+                    proj_geom = geom
+                else:
+                    try:
+                        proj_geom = geom.projectAs(target_sr)
+                    except Exception:
+                        proj_geom = geom
             else:
-                pt = proj_geom.centroid
+                proj_geom = geom
+
+            area_m2 = proj_geom.getArea("PLANAR", "SQUAREMETERS") if (need_area and shape_type == "Polygon") else 0.0
+            perim_m = proj_geom.length if (need_length and shape_type in {"Polygon", "Polyline"}) else 0.0
+            pt = _extract_representative_point(proj_geom, shape_type) if need_coords else None
 
             new_row = list(row)
             changed = False
@@ -160,7 +188,7 @@ def autocomplete_geometry_and_coords(
                 cur.updateRow(new_row)
 
     sr_label = getattr(target_sr, "name", "Nativo") if target_sr else "Nativo"
-    fc_short = fc_path.split("\\")[-1]
+    fc_short = os.path.basename(fc_path)
     for fname, role in target_fields:
         st = stats[fname]
         cat = "Coordenadas" if role in {"COOR_X", "COOR_Y", "HUSO"} else "Geometrico"
@@ -227,7 +255,7 @@ def autocomplete_admin_fields(
         return logs
 
     row_count = int(arcpy_mod.management.GetCount(fc_path)[0])
-    fc_short = fc_path.split("\\")[-1]
+    fc_short = os.path.basename(fc_path)
     if row_count == 0:
         for fc_col, _, role in active_roles:
             logs.append(

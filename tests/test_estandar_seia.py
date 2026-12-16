@@ -56,6 +56,7 @@ class _MockGeom:
     x: float = 350000.1234
     y: float = 6300000.5678
     intersections: List[Dict[str, str]] = dc_field(default_factory=list)
+    raise_on_label_point: bool = False
 
     @property
     def firstPoint(self) -> _MockPoint:
@@ -63,6 +64,12 @@ class _MockGeom:
 
     @property
     def labelPoint(self) -> _MockPoint:
+        if self.raise_on_label_point:
+            raise SystemError("error return without exception set")
+        return _MockPoint(self.x, self.y)
+
+    @property
+    def trueCentroid(self) -> _MockPoint:
         return _MockPoint(self.x, self.y)
 
     @property
@@ -461,6 +468,7 @@ class TestEndToEndMockedArcpy(unittest.TestCase):
                                 "Polygon",
                                 area_m2=25000.0,
                                 length_m=700.0,
+                                raise_on_label_point=True,
                                 intersections=[
                                     {"NOM_COM": "Santiago", "NOM_REG": "Metropolitana"},
                                     {"NOM_COM": "Providencia", "NOM_REG": "Metropolitana"},
