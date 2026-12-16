@@ -1,0 +1,33 @@
+{
+  "_comentario": "Diccionario editable de equivalencias entre nombres habituales de Feature Classes en GDB y el 'Elemento cartografiable' exacto del Diccionario SEIA. Puede agregar o editar entradas sin modificar el codigo.",
+  "equivalencias": {
+    "partes_obras_punto": "Parte, obra y acciones tipo punto",
+    "partes_obras_pto": "Parte, obra y acciones tipo punto",
+    "obras_punto": "Parte, obra y acciones tipo punto",
+    "partes_obras_linea": "Parte, obra y acciones tipo línea",
+    "partes_obras_lin": "Parte, obra y acciones tipo línea",
+    "obras_linea": "Parte, obra y acciones tipo línea",
+    "partes_obras_poligono": "Parte, obra y acciones tipo polígono",
+    "partes_obras_pol": "Parte, obra y acciones tipo polígono",
+    "obras_poligono": "Parte, obra y acciones tipo polígono",
+    "ai_calidad_aire": "Áreas de influencia",
+    "ai_ruido": "Áreas de influencia",
+    "ai_medio_humano": "Áreas de influencia",
+    "ai_flora": "Áreas de influencia",
+    "ai_fauna": "Áreas de influencia",
+    "ai_arqueologia": "Áreas de influencia",
+    "ai_hidrologia": "Áreas de influencia",
+    "ai_paisaje": "Áreas de influencia",
+    "area_influencia": "Áreas de influencia",
+    "areas_influencia": "Áreas de influencia",
+    "calidad_aire": "Estaciones de calidad del aire",
+    "receptores_ruido": "Receptores de ruido",
+    "mediciones_ruido": "Mediciones de ruido",
+    "sitios_arqueologicos": "Sitios arqueológicos",
+    "hallazgos_aislados": "Hallazgos aislados",
+    "formaciones_vegetacionales": "Formaciones vegetacionales",
+    "ambientes_fauna": "Ambiente de fauna",
+    "uso_territorio": "Uso del territorio",
+    "rutas_transporte": "Vías de transporte utilizadas por el titular"
+  }
+}
