@@ -7,7 +7,7 @@ Solución en Python Toolbox (`.pyt`) y CLI para auditar, corregir esquemas y aut
 - `Estandar_SEIA.pyt` — Caja de herramientas Python para ArcGIS Pro con 2 herramientas.
 - `estandares/Diccionario_SEIA.xlsx` — Copia local del Diccionario oficial SEIA (136 elementos cartografiables + 69 alias de Áreas de influencia + respaldo `Otras capas`).
 - `config/equivalencias_capas.json` — Diccionario editable de equivalencias habituales entre nombres de GDB y el estándar.
-- `src/` — Módulos reutilizables (`standard_loader.py`, `fc_matcher.py`, `schema_processor.py`, `spatial_autocomplete.py`, `report_generator.py`, `pipeline.py`).
+- `seia_core/` — Módulos reutilizables (`standard_loader.py`, `fc_matcher.py`, `schema_processor.py`, `spatial_autocomplete.py`, `report_generator.py`, `pipeline.py`).
 - `run_cli.py` — Ejecución desde línea de comandos con el Python de ArcGIS Pro (`propy.bat`).
 - `tests/test_estandar_seia.py` — Pruebas unitarias y de integración.
 

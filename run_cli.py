@@ -9,7 +9,7 @@ ROOT_DIR = os.path.dirname(os.path.abspath(__file__))
 if ROOT_DIR not in sys.path:
     sys.path.insert(0, ROOT_DIR)
 
-from src.pipeline import run_preanalysis, run_standardization
+from seia_core.pipeline import run_preanalysis, run_standardization
 
 
 def main() -> int:

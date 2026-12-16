@@ -15,18 +15,18 @@ ROOT_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if ROOT_DIR not in sys.path:
     sys.path.insert(0, ROOT_DIR)
 
-from src.fc_matcher import (
+from seia_core.fc_matcher import (
     build_output_name,
     load_equivalences,
     match_layer,
     normalize_layer_name,
 )
-from src.models import FieldSpec, InputLayerInfo
-from src.pipeline import run_preanalysis, run_standardization
-from src.report_generator import read_mapping_workbook, write_mapping_workbook
-from src.schema_processor import analyze_schema, convert_value
-from src.spatial_autocomplete import detect_admin_ref_fields, extract_utm_zone
-from src.standard_loader import load_seia_standard
+from seia_core.models import FieldSpec, InputLayerInfo
+from seia_core.pipeline import run_preanalysis, run_standardization
+from seia_core.report_generator import read_mapping_workbook, write_mapping_workbook
+from seia_core.schema_processor import analyze_schema, convert_value
+from seia_core.spatial_autocomplete import detect_admin_ref_fields, extract_utm_zone
+from seia_core.standard_loader import load_seia_standard
 
 
 EXCEL_PATH = os.path.join(ROOT_DIR, "estandares", "Diccionario_SEIA.xlsx")

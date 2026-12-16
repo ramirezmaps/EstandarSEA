@@ -10,8 +10,8 @@ TOOLBOX_DIR = os.path.dirname(os.path.abspath(__file__))
 if TOOLBOX_DIR not in sys.path:
     sys.path.insert(0, TOOLBOX_DIR)
 
-from src.pipeline import run_preanalysis, run_standardization
-from src.spatial_autocomplete import detect_admin_ref_fields
+from seia_core.pipeline import run_preanalysis, run_standardization
+from seia_core.spatial_autocomplete import detect_admin_ref_fields
 
 
 DEFAULT_EXCEL = os.path.join(TOOLBOX_DIR, "estandares", "Diccionario_SEIA.xlsx")
