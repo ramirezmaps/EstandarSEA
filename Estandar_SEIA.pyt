@@ -7,11 +7,29 @@ import sys
 import arcpy
 
 TOOLBOX_DIR = os.path.dirname(os.path.abspath(__file__))
-if TOOLBOX_DIR not in sys.path:
+
+
+def _load_local_seia_core(force_reload=False):
+    """Ensure seia_core is loaded from THIS toolbox's directory (evicting stale sys.modules)."""
+    if TOOLBOX_DIR in sys.path:
+        sys.path.remove(TOOLBOX_DIR)
     sys.path.insert(0, TOOLBOX_DIR)
 
-from seia_core.pipeline import run_preanalysis, run_standardization
-from seia_core.spatial_autocomplete import detect_admin_ref_fields
+    expected_pkg_dir = os.path.normcase(os.path.abspath(os.path.join(TOOLBOX_DIR, "seia_core")))
+    loaded_pkg = sys.modules.get("seia_core")
+    loaded_file = getattr(loaded_pkg, "__file__", "") if loaded_pkg is not None else ""
+    loaded_dir = os.path.normcase(os.path.dirname(os.path.abspath(loaded_file))) if loaded_file else ""
+
+    if force_reload or loaded_pkg is None or loaded_dir != expected_pkg_dir:
+        for mod_name in [k for k in list(sys.modules) if k == "seia_core" or k.startswith("seia_core.")]:
+            del sys.modules[mod_name]
+
+    from seia_core.pipeline import run_preanalysis, run_standardization
+    from seia_core.spatial_autocomplete import detect_admin_ref_fields
+    return run_preanalysis, run_standardization, detect_admin_ref_fields
+
+
+run_preanalysis, run_standardization, detect_admin_ref_fields = _load_local_seia_core(force_reload=True)
 
 
 DEFAULT_EXCEL = os.path.join(TOOLBOX_DIR, "estandares", "Diccionario_SEIA.xlsx")
@@ -114,7 +132,8 @@ class PreanalizarMapeoSEIA(object):
             p_out_xlsx.value = os.path.join(parent, f"{base}_Mapeo_SEIA.xlsx")
 
     def execute(self, parameters, messages):
-        run_preanalysis(
+        run_pre, _, _ = _load_local_seia_core()
+        run_pre(
             arcpy_mod=arcpy,
             input_gdb=parameters[0].valueAsText,
             standard_excel_path=parameters[1].valueAsText,
@@ -355,12 +374,13 @@ class EstandarizarGDBSEIA(object):
                 pass
 
     def execute(self, parameters, messages):
+        _, run_std, _ = _load_local_seia_core()
         ref_field_map = {
             "COMUNA": parameters[8].valueAsText,
             "REGION": parameters[9].valueAsText,
             "LOCALIDAD": parameters[10].valueAsText,
         }
-        run_standardization(
+        run_std(
             arcpy_mod=arcpy,
             input_gdb=parameters[0].valueAsText,
             standard_excel_path=parameters[1].valueAsText,
