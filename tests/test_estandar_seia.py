@@ -22,7 +22,7 @@ from seia_core.fc_matcher import (
     normalize_layer_name,
 )
 from seia_core.models import FieldSpec, InputLayerInfo
-from seia_core.pipeline import run_preanalysis, run_standardization
+from seia_core.pipeline import filter_layers_by_suffix, run_preanalysis, run_standardization
 from seia_core.report_generator import read_mapping_workbook, write_mapping_workbook
 from seia_core.schema_processor import analyze_schema, convert_value
 from seia_core.spatial_autocomplete import detect_admin_ref_fields, extract_utm_zone
@@ -657,6 +657,68 @@ class TestEndToEndMockedArcpy(unittest.TestCase):
 
             out_ln = fcs[f"{out_gdb}\\Parte_obra_y_acciones_tipo_linea"]
             self.assertEqual(out_ln.rows[0]["EXT_M"], 2345.679)
+
+    def test_suffix_filter_excludes_non_matching_layers(self):
+        layers = [
+            InputLayerInfo("Receptores_de_ruido_v0", "", "a", "Point", "", 32718),
+            InputLayerInfo("Receptores_de_ruido_BORRADOR", "", "b", "Point", "", 32718),
+            InputLayerInfo("Partes_Obras_Lin_V0", "", "c", "Polyline", "", 32718),
+        ]
+        sel, skip = filter_layers_by_suffix(layers, "_v0")
+        self.assertEqual([l.name for l in sel], ["Receptores_de_ruido_v0", "Partes_Obras_Lin_V0"])
+        self.assertEqual([l.name for l in skip], ["Receptores_de_ruido_BORRADOR"])
+
+        with tempfile.TemporaryDirectory() as tmp:
+            in_gdb = os.path.join(tmp, "ProyectoFiltro.gdb")
+            out_gdb = os.path.join(tmp, "ProyectoFiltro_SEIA.gdb")
+            map_xlsx = os.path.join(tmp, "MapeoFiltro.xlsx")
+            rep_xlsx = os.path.join(tmp, "ReporteFiltro.xlsx")
+            sr18 = _MockSR("WGS_1984_UTM_Zone_18S", 32718)
+            fcs = {
+                f"{in_gdb}\\Receptores_de_ruido_v0": _MockFC(
+                    path=f"{in_gdb}\\Receptores_de_ruido_v0",
+                    shape_type="Point",
+                    sr=sr18,
+                    fields=[_MockField("OBJECTID", "OID"), _MockField("SHAPE", "Geometry"), _MockField("NOMBRE", "String", 254)],
+                    rows=[{"OBJECTID": 1, "SHAPE@": _MockGeom("Point", x=678900.0, y=5890120.0), "NOMBRE": "R1"}],
+                ),
+                f"{in_gdb}\\Capa_Antigua_bak": _MockFC(
+                    path=f"{in_gdb}\\Capa_Antigua_bak",
+                    shape_type="Point",
+                    sr=sr18,
+                    fields=[_MockField("OBJECTID", "OID"), _MockField("SHAPE", "Geometry"), _MockField("NOMBRE", "String", 254)],
+                    rows=[{"OBJECTID": 1, "SHAPE@": _MockGeom("Point", x=678900.0, y=5890120.0), "NOMBRE": "Old"}],
+                ),
+            }
+            datasets = {in_gdb: []}
+            mock_arcpy = build_mock_arcpy(fcs, datasets)
+
+            matches = run_preanalysis(
+                arcpy_mod=mock_arcpy,
+                input_gdb=in_gdb,
+                standard_excel_path=EXCEL_PATH,
+                output_mapping_xlsx=map_xlsx,
+                equivalences_json=EQUIV_PATH,
+                name_filter_suffix="_v0",
+                log=lambda _: None,
+            )
+            self.assertEqual([m.input_name for m in matches], ["Receptores_de_ruido_v0"])
+
+            _, _, summaries = run_standardization(
+                arcpy_mod=mock_arcpy,
+                input_gdb=in_gdb,
+                standard_excel_path=EXCEL_PATH,
+                output_gdb=out_gdb,
+                output_report_xlsx=rep_xlsx,
+                target_sr=sr18,
+                equivalences_json=EQUIV_PATH,
+                name_filter_suffix="_v0",
+                log=lambda _: None,
+                warn=lambda _: None,
+            )
+            self.assertEqual([s.input_name for s in summaries], ["Receptores_de_ruido_v0"])
+            self.assertIn(f"{out_gdb}\\Receptores_de_ruido", fcs)
+            self.assertNotIn(f"{out_gdb}\\Capa_Antigua_bak", fcs)
 
     def test_helpers(self):
         self.assertEqual(extract_utm_zone("WGS_1984_UTM_Zone_18S", 32718), 18)

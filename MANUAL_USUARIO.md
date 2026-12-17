@@ -90,6 +90,7 @@ Utiliza esta herramienta cuando quieras **verificar antes de transformar** a qu�
 | **Texto complementario / sufijo opcional** | No | Ej.: `v0`. Si se indica, se propone anexado al nombre de salida (evitando duplicarlo si la capa ya lo incluye). |
 | **Proponer nombres normalizados según estándar SEIA** | No | Activado (`true`): propone nombres ASCII limpios basados en el estándar (ej. `Receptores_de_ruido`). Desactivado (`false`): conserva el nombre original de entrada. |
 | **Umbral mínimo de similitud (0.0 a 1.0)** | No | Por defecto `0.58`. Capas con puntaje inferior se clasifican como `No_Mapeado_Otros` (`Otras capas`). |
+| **Filtrar solo capas cuyo nombre termine en** | No | Opcional (ej. `_v0` o `_v0, _final`, sin distinguir mayúsculas). Si se completa, ignora el resto de las capas de la GDB. Déjalo vacío para procesar todas. |
 
 ---
 
@@ -151,6 +152,7 @@ Esta herramienta genera una **copia nueva** de la GDB estandarizada (nunca sobre
 - **Modo estricto: eliminar campos extra en capas estándar:**
   - Desactivado (`false`, recomendado): conserva los campos no estándar al final de la tabla de atributos y los registra en el reporte.
   - Activado (`true`): elimina los campos extra en las capas que coinciden con un elemento del estándar SEIA. *(Nota: en capas asignadas a `Otras capas`, los campos adicionales siempre se conservan).*
+- **Filtrar solo capas cuyo nombre termine en (ej. `_v0`; vacío = todas):** Si escribes por ejemplo `_v0` (o varios separados por coma, ej. `_v0, _v1`), la herramienta procesará, estandarizará y reportará **únicamente** las Feature Classes cuyo nombre termine en esa cadena (sin distinguir mayúsculas/minúsculas). Si se deja vacío, procesa toda la GDB.
 
 ---
 
@@ -231,7 +233,7 @@ Para automatizaciones por lotes fuera de la interfaz gráfica de ArcGIS Pro, pue
   --suffix v0
 ```
 
-Usa `--help` después de `preanalizar` o `estandarizar` para ver todas las banderas disponibles (`--strict`, `--keep-names`, `--no-overwrite-geo`, `--overwrite-admin`, etc.).
+Usa `--help` después de `preanalizar` o `estandarizar` para ver todas las banderas disponibles (`--filter-suffix _v0`, `--strict`, `--keep-names`, `--no-overwrite-geo`, `--overwrite-admin`, etc.).
 
 ---
 

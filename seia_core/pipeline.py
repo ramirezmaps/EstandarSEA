@@ -84,6 +84,28 @@ def _inspect_fc(arcpy_mod: Any, fc_path: str, fc_name: str, dataset_name: str) -
     )
 
 
+def filter_layers_by_suffix(
+    layers: List[InputLayerInfo],
+    filter_suffix: str,
+) -> Tuple[List[InputLayerInfo], List[InputLayerInfo]]:
+    """Filter Feature Classes keeping only those ending with filter_suffix (comma-separated, case-insensitive)."""
+    raw = (filter_suffix or "").strip()
+    if not raw:
+        return list(layers), []
+    suffixes = [s.strip().lower() for s in raw.split(",") if s.strip()]
+    if not suffixes:
+        return list(layers), []
+    selected: List[InputLayerInfo] = []
+    skipped: List[InputLayerInfo] = []
+    for layer in layers:
+        lname = layer.name.lower()
+        if any(lname.endswith(suf) for suf in suffixes):
+            selected.append(layer)
+        else:
+            skipped.append(layer)
+    return selected, skipped
+
+
 def run_preanalysis(
     arcpy_mod: Any,
     input_gdb: str,
@@ -93,6 +115,7 @@ def run_preanalysis(
     complementary_suffix: str = "",
     rename_to_standard: bool = True,
     min_similarity: float = 0.58,
+    name_filter_suffix: str = "",
     log: LogFn = _default_log,
 ) -> List[MatchResult]:
     """Discover GDB layers, compute hybrid matches, and write editable mapping Excel."""
@@ -101,8 +124,15 @@ def run_preanalysis(
     equivalences = load_equivalences(equivalences_json)
     log(f"Estándar cargado ({len(catalog.layers)} elementos cartografiables).")
 
-    layers = discover_gdb_layers(arcpy_mod, input_gdb)
-    log(f"Capas encontradas en la GDB de entrada: {len(layers)}")
+    all_layers = discover_gdb_layers(arcpy_mod, input_gdb)
+    layers, skipped = filter_layers_by_suffix(all_layers, name_filter_suffix)
+    if skipped:
+        log(
+            f"Capas en GDB: {len(all_layers)} | Filtro '{name_filter_suffix}': "
+            f"{len(layers)} seleccionadas, {len(skipped)} omitidas."
+        )
+    else:
+        log(f"Capas encontradas en la GDB de entrada: {len(layers)}")
 
     used_names: Set[str] = set()
     matches: List[MatchResult] = []
@@ -166,6 +196,7 @@ def run_standardization(
     no_coverage_text: str = "",
     min_similarity: float = 0.58,
     overwrite_output: bool = True,
+    name_filter_suffix: str = "",
     log: LogFn = _default_log,
     warn: Optional[LogFn] = None,
 ) -> Tuple[str, str, List[LayerSummary]]:
@@ -178,9 +209,20 @@ def run_standardization(
     if manual_overrides:
         log(f"Mapeo manual cargado ({len(manual_overrides)} capas) desde: {mapping_xlsx}")
 
-    layers = discover_gdb_layers(arcpy_mod, input_gdb)
-    if not layers:
+    all_layers = discover_gdb_layers(arcpy_mod, input_gdb)
+    if not all_layers:
         raise ValueError(f"No se encontraron Feature Classes dentro de: {input_gdb}")
+
+    layers, skipped = filter_layers_by_suffix(all_layers, name_filter_suffix)
+    if skipped:
+        log(
+            f"Filtro por terminación '{name_filter_suffix}': "
+            f"{len(layers)} de {len(all_layers)} capas seleccionadas ({len(skipped)} omitidas)."
+        )
+    if not layers:
+        raise ValueError(
+            f"Ninguna Feature Class de '{input_gdb}' termina en '{name_filter_suffix}'."
+        )
 
     output_gdb = _ensure_output_gdb(arcpy_mod, output_gdb, overwrite_gdb=overwrite_output)
     log(f"GDB estandarizada creada: {output_gdb}")
@@ -314,6 +356,7 @@ def run_standardization(
         "strict_mode": "Sí" if strict_remove_extra else "No",
         "rename_to_standard": "Sí" if rename_to_standard else "No",
         "complementary_suffix": complementary_suffix,
+        "name_filter_suffix": name_filter_suffix or "(Todas las capas)",
     }
     write_audit_report(output_report_xlsx, summaries, all_discrepancies, all_auto_logs, metadata)
     log(f"Reporte de auditoría generado en: {output_report_xlsx}")

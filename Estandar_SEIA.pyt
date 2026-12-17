@@ -121,7 +121,15 @@ class PreanalizarMapeoSEIA(object):
         )
         p_sim.value = 0.58
 
-        return [p_gdb, p_excel, p_out_xlsx, p_equiv, p_suffix, p_rename, p_sim]
+        p_filter = arcpy.Parameter(
+            displayName="Filtrar solo capas cuyo nombre termine en (ej. _v0; vacío = todas)",
+            name="name_filter_suffix",
+            datatype="GPString",
+            parameterType="Optional",
+            direction="Input",
+        )
+
+        return [p_gdb, p_excel, p_out_xlsx, p_equiv, p_suffix, p_rename, p_sim, p_filter]
 
     def updateParameters(self, parameters):
         p_gdb, _, p_out_xlsx = parameters[0], parameters[1], parameters[2]
@@ -142,6 +150,7 @@ class PreanalizarMapeoSEIA(object):
             complementary_suffix=parameters[4].valueAsText or "",
             rename_to_standard=bool(parameters[5].value),
             min_similarity=float(parameters[6].value or 0.58),
+            name_filter_suffix=parameters[7].valueAsText or "",
             log=arcpy.AddMessage,
         )
 
@@ -325,6 +334,15 @@ class EstandarizarGDBSEIA(object):
             category="Autocompletado Espacial",
         )
 
+        p_filter = arcpy.Parameter(
+            displayName="Filtrar solo capas cuyo nombre termine en (ej. _v0; vacío = todas)",
+            name="name_filter_suffix",
+            datatype="GPString",
+            parameterType="Optional",
+            direction="Input",
+            category="Opciones de Estandarización",
+        )
+
         return [
             p_gdb,        # 0
             p_excel,      # 1
@@ -343,6 +361,7 @@ class EstandarizarGDBSEIA(object):
             p_ow_geo,     # 14
             p_ow_adm,     # 15
             p_nocov,      # 16
+            p_filter,     # 17
         ]
 
     def updateParameters(self, parameters):
@@ -397,6 +416,7 @@ class EstandarizarGDBSEIA(object):
             overwrite_geometric=bool(parameters[14].value),
             overwrite_admin=bool(parameters[15].value),
             no_coverage_text=parameters[16].valueAsText or "",
+            name_filter_suffix=parameters[17].valueAsText or "",
             log=arcpy.AddMessage,
             warn=arcpy.AddWarning,
         )

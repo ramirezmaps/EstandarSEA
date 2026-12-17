@@ -28,6 +28,7 @@ def main() -> int:
     p1.add_argument("--standard-excel", default=default_excel, help="Ruta al Diccionario SEIA .xlsx.")
     p1.add_argument("--equivalences", default=default_equiv, help="JSON de equivalencias.")
     p1.add_argument("--suffix", default="", help="Sufijo complementario opcional (ej. v0).")
+    p1.add_argument("--filter-suffix", default="", help="Considerar solo capas cuyo nombre termine en este texto (ej. _v0).")
     p1.add_argument("--keep-names", action="store_true", help="Conservar nombres originales en vez de normalizar.")
 
     # Subcommand: estandarizar
@@ -44,6 +45,7 @@ def main() -> int:
     p2.add_argument("--ref-region", default=None, help="Nombre del campo de Región en ref-admin-fc.")
     p2.add_argument("--ref-localidad", default=None, help="Nombre del campo de Localidad en ref-admin-fc.")
     p2.add_argument("--suffix", default="", help="Sufijo complementario opcional (ej. v0).")
+    p2.add_argument("--filter-suffix", default="", help="Considerar solo capas cuyo nombre termine en este texto (ej. _v0).")
     p2.add_argument("--keep-names", action="store_true", help="Conservar nombres originales de las capas.")
     p2.add_argument("--strict", action="store_true", help="Eliminar campos extra (excepto en 'Otras capas').")
     p2.add_argument("--no-overwrite-geo", action="store_true", help="Solo rellenar campos geométricos vacíos.")
@@ -72,6 +74,7 @@ def main() -> int:
             equivalences_json=args.equivalences,
             complementary_suffix=args.suffix,
             rename_to_standard=not args.keep_names,
+            name_filter_suffix=args.filter_suffix,
         )
         return 0
 
@@ -99,6 +102,7 @@ def main() -> int:
             overwrite_geometric=not args.no_overwrite_geo,
             overwrite_admin=args.overwrite_admin,
             no_coverage_text=args.no_coverage_text,
+            name_filter_suffix=args.filter_suffix,
         )
         return 0
 

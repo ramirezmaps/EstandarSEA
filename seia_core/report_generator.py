@@ -176,6 +176,7 @@ def write_audit_report(
         ("Modo estricto (eliminar campos extra)", metadata.get("strict_mode", "No")),
         ("Renombrar capas al estándar SEIA", metadata.get("rename_to_standard", "Sí")),
         ("Sufijo complementario", metadata.get("complementary_suffix", "") or "(Ninguno)"),
+        ("Filtro por terminación de nombre", metadata.get("name_filter_suffix", "(Todas las capas)")),
     ]
     ws_res.append(["Parámetro", "Valor"])
     _style_header(ws_res, 2)
